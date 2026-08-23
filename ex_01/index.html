@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cadastro de Usuário — Loja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12203a;
+    --canvas:#f6f4ee;
+    --panel:#ffffff;
+    --accent:#e2632c;
+    --accent-dark:#c14f1e;
+    --line:#e3ddce;
+    --muted:#6b7280;
+    --success:#2f6b4f;
+    --danger:#b3261e;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--canvas);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    padding:48px 16px 80px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+
+  .hero{
+    margin-bottom:36px;
+  }
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--accent-dark);
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:clamp(28px,5vw,40px);
+    margin:0 0 8px;
+    line-height:1.1;
+  }
+  .hero p{
+    color:var(--muted);
+    margin:0;
+    font-size:15px;
+    max-width:52ch;
+  }
+
+  form{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:8px 32px 32px;
+    box-shadow:0 1px 2px rgba(18,32,58,.04);
+  }
+
+  .section{
+    padding-top:28px;
+    border-top:1px solid var(--line);
+    margin-top:28px;
+  }
+  .section:first-of-type{border-top:none;margin-top:0;}
+  .section-label{
+    font-family:'Fraunces',serif;
+    font-size:19px;
+    font-weight:600;
+    margin-bottom:4px;
+  }
+  .section-hint{
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:18px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+  .full{grid-column:1 / -1;}
+  .third{grid-column:span 1;}
+
+  @media (max-width:560px){
+    .grid{grid-template-columns:1fr;}
+    form{padding:0 20px 24px;}
+  }
+
+  .field{display:flex;flex-direction:column;gap:6px;}
+  label{
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink);
+  }
+  label .opt{
+    font-weight:400;
+    color:var(--muted);
+    text-transform:none;
+    letter-spacing:0;
+  }
+  input, select{
+    font-family:inherit;
+    font-size:14.5px;
+    padding:11px 12px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    background:#fdfcf9;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .15s, box-shadow .15s;
+    width:100%;
+  }
+  input:focus, select:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(226,99,44,.15);
+    background:#fff;
+  }
+  input.invalid, select.invalid{
+    border-color:var(--danger);
+    background:#fdf5f4;
+  }
+  .error-msg{
+    font-size:12px;
+    color:var(--danger);
+    min-height:14px;
+  }
+
+  .actions{
+    margin-top:32px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  button{
+    font-family:inherit;
+    font-size:15px;
+    font-weight:600;
+    color:#fff;
+    background:var(--accent);
+    border:none;
+    padding:13px 28px;
+    border-radius:9px;
+    cursor:pointer;
+    transition:background .15s, transform .1s;
+  }
+  button:hover{background:var(--accent-dark);}
+  button:active{transform:translateY(1px);}
+
+  .form-status{
+    font-size:13.5px;
+    color:var(--danger);
+  }
+
+  #successBanner{
+    display:none;
+    margin-bottom:24px;
+    padding:16px 18px;
+    border-radius:var(--radius);
+    background:#eaf3ec;
+    border:1px solid #bcd9c6;
+    color:var(--success);
+    font-size:14.5px;
+    font-weight:500;
+  }
+  #successBanner strong{display:block;font-family:'Fraunces',serif;font-size:17px;margin-bottom:2px;}
+
+  .stored-count{
+    margin-top:18px;
+    font-size:12.5px;
+    color:var(--muted);
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">Nova conta</div>
+    <h1>Crie seu cadastro</h1>
+    <p>Preencha seus dados para comprar mais rápido da próxima vez. Guardamos tudo no armazenamento local do seu navegador.</p>
+  </div>
+
+  <div id="successBanner">
+    <strong>Cadastro realizado com sucesso!</strong>
+    <span id="successDetail"></span>
+  </div>
+
+  <form id="cadastroForm" novalidate>
+
+    <div class="section">
+      <div class="section-label">Dados pessoais</div>
+      <div class="section-hint">Como podemos te chamar e confirmar quem você é.</div>
+      <div class="grid">
+        <div class="field full">
+          <label for="nome">Nome completo</label>
+          <input type="text" id="nome" name="nome" placeholder="Ex: Maria da Silva">
+          <span class="error-msg" data-error-for="nome"></span>
+        </div>
+        <div class="field">
+          <label for="cpf">CPF</label>
+          <input type="text" id="cpf" name="cpf" placeholder="000.000.000-00" maxlength="14">
+          <span class="error-msg" data-error-for="cpf"></span>
+        </div>
+        <div class="field">
+          <label for="nascimento">Data de nascimento</label>
+          <input type="date" id="nascimento" name="nascimento">
+          <span class="error-msg" data-error-for="nascimento"></span>
+        </div>
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" name="email" placeholder="voce@email.com">
+          <span class="error-msg" data-error-for="email"></span>
+        </div>
+        <div class="field">
+          <label for="telefone">Telefone</label>
+          <input type="text" id="telefone" name="telefone" placeholder="(11) 91234-5678">
+          <span class="error-msg" data-error-for="telefone"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Endereço de entrega</div>
+      <div class="section-hint">Para onde seus pedidos devem ir.</div>
+      <div class="grid">
+        <div class="field">
+          <label for="cep">CEP</label>
+          <input type="text" id="cep" name="cep" placeholder="00000-000" maxlength="9">
+          <span class="error-msg" data-error-for="cep"></span>
+        </div>
+        <div class="field">
+          <label for="endereco">Endereço</label>
+          <input type="text" id="endereco" name="endereco" placeholder="Rua, avenida...">
+          <span class="error-msg" data-error-for="endereco"></span>
+        </div>
+        <div class="field">
+          <label for="numero">Número</label>
+          <input type="text" id="numero" name="numero" placeholder="123">
+          <span class="error-msg" data-error-for="numero"></span>
+        </div>
+        <div class="field">
+          <label for="complemento">Complemento <span class="opt">(opcional)</span></label>
+          <input type="text" id="complemento" name="complemento" placeholder="Apto, bloco...">
+          <span class="error-msg" data-error-for="complemento"></span>
+        </div>
+        <div class="field">
+          <label for="bairro">Bairro</label>
+          <input type="text" id="bairro" name="bairro" placeholder="Centro">
+          <span class="error-msg" data-error-for="bairro"></span>
+        </div>
+        <div class="field">
+          <label for="cidade">Cidade</label>
+          <input type="text" id="cidade" name="cidade" placeholder="São Paulo">
+          <span class="error-msg" data-error-for="cidade"></span>
+        </div>
+        <div class="field">
+          <label for="estado">Estado</label>
+          <select id="estado" name="estado">
+            <option value="">Selecione</option>
+            <option>AC</option><option>AL</option><option>AP</option><option>AM</option>
+            <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
+            <option>GO</option><option>MA</option><option>MT</option><option>MS</option>
+            <option>MG</option><option>PA</option><option>PB</option><option>PR</option>
+            <option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+            <option>RS</option><option>RO</option><option>RR</option><option>SC</option>
+            <option>SP</option><option>SE</option><option>TO</option>
+          </select>
+          <span class="error-msg" data-error-for="estado"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Segurança</div>
+      <div class="section-hint">Crie uma senha para acessar sua conta depois.</div>
+      <div class="grid">
+        <div class="field">
+          <label for="senha">Senha</label>
+          <input type="password" id="senha" name="senha" placeholder="Mínimo 6 caracteres">
+          <span class="error-msg" data-error-for="senha"></span>
+        </div>
+        <div class="field">
+          <label for="confirmaSenha">Confirmação da senha</label>
+          <input type="password" id="confirmaSenha" name="confirmaSenha" placeholder="Repita a senha">
+          <span class="error-msg" data-error-for="confirmaSenha"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit">Cadastrar usuário</button>
+      <span class="form-status" id="formStatus"></span>
+    </div>
+  </form>
+
+  <div class="stored-count" id="storedCount"></div>
+</div>
+
+<script>
+  // Campos obrigatórios (todos exceto "complemento")
+  const camposObrigatorios = [
+    "nome", "cpf", "nascimento", "email", "telefone",
+    "cep", "endereco", "numero", "bairro", "cidade", "estado",
+    "senha", "confirmaSenha"
+  ];
+
+  const form = document.getElementById("cadastroForm");
+  const successBanner = document.getElementById("successBanner");
+  const successDetail = document.getElementById("successDetail");
+  const formStatus = document.getElementById("formStatus");
+
+  // Máscara simples de CPF: 000.000.000-00
+  document.getElementById("cpf").addEventListener("input", function (e) {
+    let v = e.target.value.replace(/\D/g, "").slice(0, 11);
+    v = v.replace(/(\d{3})(\d)/, "$1.$2");
+    v = v.replace(/(\d{3})(\d)/, "$1.$2");
+    v = v.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+    e.target.value = v;
+  });
+
+  // Máscara simples de CEP: 00000-000
+  document.getElementById("cep").addEventListener("input", function (e) {
+    let v = e.target.value.replace(/\D/g, "").slice(0, 8);
+    v = v.replace(/(\d{5})(\d)/, "$1-$2");
+    e.target.value = v;
+  });
+
+  function limparErro(campo) {
+    const input = document.getElementById(campo);
+    const msg = document.querySelector(`[data-error-for="${campo}"]`);
+    input.classList.remove("invalid");
+    if (msg) msg.textContent = "";
+  }
+
+  function mostrarErro(campo, texto) {
+    const input = document.getElementById(campo);
+    const msg = document.querySelector(`[data-error-for="${campo}"]`);
+    input.classList.add("invalid");
+    if (msg) msg.textContent = texto;
+  }
+
+  function validarFormulario(dados) {
+    let valido = true;
+
+    // Limpa erros anteriores
+    camposObrigatorios.forEach(limparErro);
+    formStatus.textContent = "";
+
+    // 1) Campos obrigatórios preenchidos
+    camposObrigatorios.forEach(function (campo) {
+      if (!dados[campo] || dados[campo].trim() === "") {
+        mostrarErro(campo, "Campo obrigatório.");
+        valido = false;
+      }
+    });
+
+    // 2) Formato de e-mail
+    const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (dados.email && !regexEmail.test(dados.email)) {
+      mostrarErro("email", "Digite um e-mail válido.");
+      valido = false;
+    }
+
+    // 3) CPF com 11 dígitos
+    const cpfNumeros = (dados.cpf || "").replace(/\D/g, "");
+    if (dados.cpf && cpfNumeros.length !== 11) {
+      mostrarErro("cpf", "CPF deve ter 11 dígitos.");
+      valido = false;
+    }
+
+    // 4) CEP com 8 dígitos
+    const cepNumeros = (dados.cep || "").replace(/\D/g, "");
+    if (dados.cep && cepNumeros.length !== 8) {
+      mostrarErro("cep", "CEP deve ter 8 dígitos.");
+      valido = false;
+    }
+
+    // 5) Senha com no mínimo 6 caracteres
+    if (dados.senha && dados.senha.length < 6) {
+      mostrarErro("senha", "Use ao menos 6 caracteres.");
+      valido = false;
+    }
+
+    // 6) Senha e confirmação iguais
+    if (dados.senha && dados.confirmaSenha && dados.senha !== dados.confirmaSenha) {
+      mostrarErro("confirmaSenha", "As senhas não coincidem.");
+      valido = false;
+    }
+
+    if (!valido) {
+      formStatus.textContent = "Revise os campos destacados em vermelho.";
+    }
+
+    return valido;
+  }
+
+  function atualizarContador() {
+    const usuarios = JSON.parse(localStorage.getItem("usuariosEcommerce")) || [];
+    const el = document.getElementById("storedCount");
+    el.textContent = usuarios.length > 0
+      ? `${usuarios.length} usuário(s) cadastrado(s) neste navegador.`
+      : "";
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    // 2) Obter os dados preenchidos
+    const formData = new FormData(form);
+    const dados = {};
+    formData.forEach(function (valor, chave) {
+      dados[chave] = valor;
+    });
+
+    // 3) e 4) Validações
+    if (!validarFormulario(dados)) {
+      successBanner.style.display = "none";
+      return;
+    }
+
+    // 5) Criar objeto do usuário (sem guardar a confirmação de senha)
+    const novoUsuario = {
+      nome: dados.nome.trim(),
+      cpf: dados.cpf.trim(),
+      nascimento: dados.nascimento,
+      email: dados.email.trim(),
+      telefone: dados.telefone.trim(),
+      cep: dados.cep.trim(),
+      endereco: dados.endereco.trim(),
+      numero: dados.numero.trim(),
+      complemento: dados.complemento ? dados.complemento.trim() : "",
+      bairro: dados.bairro.trim(),
+      cidade: dados.cidade.trim(),
+      estado: dados.estado,
+      senha: dados.senha,
+      cadastradoEm: new Date().toISOString()
+    };
+
+    // 6) Armazenar no Local Storage (lista de usuários)
+    const usuarios = JSON.parse(localStorage.getItem("usuariosEcommerce")) || [];
+    usuarios.push(novoUsuario);
+    localStorage.setItem("usuariosEcommerce", JSON.stringify(usuarios));
+
+    // 7) Mensagem de sucesso
+    successDetail.textContent = `Bem-vindo(a), ${novoUsuario.nome}! Seus dados foram salvos neste navegador.`;
+    successBanner.style.display = "block";
+    formStatus.textContent = "";
+
+    form.reset();
+    atualizarContador();
+    successBanner.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  atualizarContador();
+</script>
+</body>
+</html>
